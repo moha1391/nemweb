@@ -78,6 +78,13 @@
       "when": 1793024957016,
       "tag": "0010_nemweb_stats",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796122990923,
+      "tag": "0011_locks",
+      "breakpoints": true
     }
   ]
 }

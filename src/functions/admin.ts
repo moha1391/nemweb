@@ -556,7 +556,7 @@ export const adminSeoAi = createServerFn({ method: "POST" })
   .validator(z.object({ kind: z.enum(["meta", "faq", "alts"]), home: homeContentSchema, page: pageSchema.nullable() }))
   .handler(async ({ data }): Promise<{ ok: true; result: SeoAiResult } | { ok: false; error: string }> => {
     const { user } = await requireAdmin();
-    if (!aiEnabled()) return { ok: false, error: "AI er ikke slået til. Sæt ANTHROPIC_API_KEY på Render." };
+    if (!aiEnabled()) return { ok: false, error: "AI er ikke slået til. Sæt ANTHROPIC_API_KEY i Vercel." };
     const db = await getDb();
     const [used] = await db.select({ n: count() }).from(schema.auditLog).where(and(eq(schema.auditLog.action, "ai.seo_admin"), gte(schema.auditLog.createdAt, new Date(Date.now() - 3600_000))));
     if ((used?.n ?? 0) >= ADMIN_AI_PER_HOUR) return { ok: false, error: "Mange AI-tekster den seneste time. Prøv igen lidt senere." };

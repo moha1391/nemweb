@@ -7,7 +7,7 @@ import { getSession, SESSION_TTL_MS, type ActiveSession, type Area, type Request
 export const COOKIE: Record<Area, string> = { admin: "nw_admin", portal: "nw_portal" };
 
 // The client IP feeds the login rate limit, so it must not be something the client can
-// choose. Behind a proxy (Render, Railway, Fly …) the proxy appends the real address as the
+// choose. On Vercel, x-real-ip is used (set by Vercel). Behind a proxy (Railway, Fly …) the proxy appends the real address as the
 // last X-Forwarded-For entry; anything before it may be forged. On Cloudflare set
 // IP_HEADER=cf-connecting-ip, which only Cloudflare itself can set. With more than one proxy
 // in a row that each append an entry, set TRUSTED_PROXY_HOPS to their number.
@@ -20,7 +20,8 @@ export function clientIp(header: string | undefined, forwardedFor: string | unde
 }
 
 export function requestInfo(): RequestInfo {
-  const named = process.env["IP_HEADER"];
+  // Vercel sets x-real-ip to the client's address itself, so that is the default there.
+  const named = process.env["IP_HEADER"] || (process.env["VERCEL"] ? "x-real-ip" : undefined);
   const hops = Math.max(1, Number.parseInt(process.env["TRUSTED_PROXY_HOPS"] ?? "1", 10) || 1);
   const ip = clientIp(named ? getRequestHeader(named) : undefined, getRequestHeader("x-forwarded-for"), getRequestIP(), hops);
   return { ip, userAgent: getRequestHeader("user-agent") ?? null };

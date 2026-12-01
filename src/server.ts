@@ -44,8 +44,10 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
-// Booking reminders: checked every ten minutes while the server runs (one process on Render).
-if (process.env["NODE_ENV"] === "production") {
+// Booking reminders. A long-running Node server (Docker) checks every ten minutes itself.
+// On Vercel nothing runs between requests, so Vercel Cron calls /cron/reminders instead
+// (vercel.json).
+if (process.env["NODE_ENV"] === "production" && !process.env["VERCEL"]) {
   const remind = () =>
     import("./server/booking")
       .then((m) => m.sendReminders())
@@ -83,6 +85,23 @@ export function withSecurityHeaders(request: Request, response: Response): Respo
   } catch {
     // Some responses have immutable headers; copy them into a new one.
     return set(new Response(response.body, response));
+  }
+}
+
+// Called by Vercel Cron, which sends "Authorization: Bearer <CRON_SECRET>". Without a
+// CRON_SECRET the endpoint is closed, so nobody else can trigger mail sends.
+export async function cronReminders(request: Request): Promise<Response> {
+  const headers = { "content-type": "application/json", "cache-control": "no-store" };
+  const secret = process.env["CRON_SECRET"];
+  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`)
+    return new Response(JSON.stringify({ ok: false }), { status: 401, headers });
+  try {
+    const { sendReminders } = await import("./server/booking");
+    const sent = await sendReminders();
+    return new Response(JSON.stringify({ ok: true, sent }), { status: 200, headers });
+  } catch (e) {
+    console.error("[booking] påmindelser fejlede:", e);
+    return new Response(JSON.stringify({ ok: false }), { status: 500, headers });
   }
 }
 
@@ -132,11 +151,13 @@ async function handle(request: Request, env: unknown, ctx: unknown): Promise<Res
       status: 413,
       headers: { "content-type": "text/plain; charset=utf-8" },
     });
-  // For Render's health check and uptime monitors: is the server up, and can it reach the database?
-  if (new URL(request.url).pathname === "/health") return health();
+  const path = new URL(request.url).pathname;
+  // For uptime monitors: is the server up, and can it reach the database?
+  if (path === "/health") return health();
+  if (path === "/cron/reminders") return cronReminders(request);
   try {
     // Uploaded images are served straight from the database, outside the app router.
-    if (new URL(request.url).pathname.startsWith("/media/")) {
+    if (path.startsWith("/media/")) {
       const { serveMedia } = await import("./server/media");
       const res = await serveMedia(request);
       if (res) return res;

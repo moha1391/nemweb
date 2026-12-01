@@ -21,8 +21,8 @@ export function postgresUrl(url: string): string {
 
 // DATABASE_DRIVER=neon-http talks to Neon over HTTPS (@neondatabase/serverless) instead
 // of a TCP connection: for serverless/edge hosts, or networks where port 5432 is closed.
-// It has no interactive transactions, which the app does not use. The long-running Node
-// server keeps the default, postgres.js over the pooled TCP connection.
+// It has no interactive transactions, which the app uses (bookings, admin), so the default,
+// postgres.js over the pooled TCP connection, is the one to use, also on Vercel.
 const useNeonHttp = () => env("DATABASE_DRIVER") === "neon-http";
 
 async function connect(url: string): Promise<Db> {

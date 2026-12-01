@@ -133,7 +133,7 @@ export async function rewriteSection(brief: CopyBrief, section: { label: string;
 
 // For the admin: one tiny request that shows whether the key and the model work.
 export async function diagnoseAi(): Promise<{ ok: boolean; message: string }> {
-  if (!aiEnabled()) return { ok: false, message: "ANTHROPIC_API_KEY er ikke sat på serveren. Tilføj den i Render → Environment." };
+  if (!aiEnabled()) return { ok: false, message: "ANTHROPIC_API_KEY er ikke sat på serveren. Tilføj den i Vercel → Settings → Environment Variables og deploy igen." };
   try {
     const r = await anthropic().messages.create({ model: AI_MODEL, max_tokens: 2000, output_config: { effort: "low" }, messages: [{ role: "user", content: "Svar kun med ordet: klar" }] });
     const text = r.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("").trim();

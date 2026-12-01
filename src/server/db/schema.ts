@@ -582,3 +582,11 @@ export const cookieConsents = pgTable(
   },
   (t) => [index("cookie_consents_consent_idx").on(t.consentId)],
 );
+
+// Short-lived locks shared by every server instance (src/server/lock.ts). On Vercel several
+// copies of the app run at once, so a lock held only in memory would not stop the others.
+export const locks = pgTable("locks", {
+  key: text("key").primaryKey(),
+  holder: text("holder").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});

@@ -1,5 +1,5 @@
 # Checks every push and pull request before it reaches the customers: types, tests and a
-# production build. Render deploys main on its own; a red check here means: fix before relying on it.
+# production build. Vercel deploys main on its own; a red check here means: fix before relying on it.
 name: CI
 
 on:
@@ -32,4 +32,4 @@ jobs:
       - name: Production build
         run: bun run build
         env:
-          NITRO_PRESET: node-server
+          NITRO_PRESET: vercel

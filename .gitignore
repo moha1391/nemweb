@@ -38,3 +38,6 @@ dist-artifact
 .data
 .env
 .neon
+
+# Vercel build output and local project link
+.vercel
