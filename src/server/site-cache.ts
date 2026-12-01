@@ -1,7 +1,8 @@
 // Published customer sites, kept in memory for a minute: a visit then needs no database at all,
 // and if the database has a hiccup the last known version is shown instead of an error page.
-// Every change to a site, its reviews or its booking clears the cache (one server on Render),
-// so customers see their changes at once; the minute only bounds anything missed.
+// Every change to a site, its reviews or its booking clears this instance's cache, so customers
+// usually see their changes at once. On Vercel another running instance may still show the old
+// version until its minute is up; the minute bounds anything missed.
 const TTL = 60_000;
 const MAX = 2000;
 // Changes clear the cache as they begin; what is read while a change is being written (the

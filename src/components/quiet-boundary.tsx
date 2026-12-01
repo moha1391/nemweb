@@ -1,7 +1,7 @@
 import { Component, type ReactNode } from "react";
 import { reportClientError } from "@/functions/public";
 
-// Sends a crash in the browser to the server log (Render), so it can be found and fixed.
+// Sends a crash in the browser to the server log (Vercel → Logs), so it can be found and fixed.
 export function logClientError(where: string, error: unknown) {
   const e = error instanceof Error ? error : new Error(String(error));
   void reportClientError({ data: { where, message: e.message.slice(0, 500), stack: e.stack?.slice(0, 2000), path: window.location.pathname.slice(0, 200) } }).catch(() => {});

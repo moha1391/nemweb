@@ -111,7 +111,7 @@ export interface StockDiagnosis {
 export async function diagnoseStock(fetcher: typeof fetch = fetch): Promise<StockDiagnosis> {
   const raw = env("UNSPLASH_ACCESS_KEY");
   const key = accessKey();
-  if (!key) return { configured: false, message: "UNSPLASH_ACCESS_KEY er ikke sat på serveren (eller er tom). Tjek navnet i Render → Environment, og at tjenesten er genstartet efter ændringen." };
+  if (!key) return { configured: false, message: "UNSPLASH_ACCESS_KEY er ikke sat på serveren (eller er tom). Tjek navnet i Vercel → Settings → Environment Variables, og at der er deployet igen efter ændringen." };
   const keyHint = `${key.slice(0, 4)}… (${key.length} tegn${raw !== key ? ", mellemrum eller linjeskift fjernet" : ""})`;
   const res = await fetcher("https://api.unsplash.com/search/photos?query=office&per_page=1", { headers: { Authorization: `Client-ID ${key}`, "Accept-Version": "v1" } }).catch((e: unknown) => e as Error);
   if (res instanceof Error) return { configured: true, keyHint, message: `Serveren kunne ikke nå api.unsplash.com: ${res.message}` };
